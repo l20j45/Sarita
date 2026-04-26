@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Firma - Fullstack</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dom-to-image/2.6.0/dom-to-image.min.js"></script>
+
+    <style>
+        /* Eliminamos cualquier espacio global */
+        body { margin: 0; padding: 0; }
+
+        /* Contenedor de la firma: Medidas exactas, sin bordes internos */
+        #preview {
+            position: relative;
+            width: 1070px;
+            height: 280px;
+            padding: 0;
+            margin: 0;
+            background-color: white;
+            overflow: hidden;
+            display: block; /* Evita espacios residuales de elementos inline */
+        }
+
+        /* La imagen de fondo ocupa el 100% sin márgenes */
+        #bg_image {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            margin: 0;
+            padding: 0;
+        }
+
+        /* Capa de texto sobre la imagen */
+        .capa-texto {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            pointer-events: none; /* Para que no interfiera con el mouse */
+        }
+
+        /* Estilo de los datos (ajusta top/left a tu gusto) */
+        .datos-usuario {
+            position: absolute;
+            top: 100px;
+            left: 60px;
+            font-family: Arial, sans-serif;
+            color: #1e3a8a; /* Azul oscuro ejemplo */
+        }
+    </style>
+</head>
+<body class="bg-slate-200 p-8">
+
+    <div class="max-w-6xl mx-auto space-y-6">
+        <div class="bg-white p-6 rounded-lg shadow-md flex flex-wrap gap-4 items-end">
+            <div class="flex-1">
+                <label class="block text-xs font-bold text-gray-500 mb-1">NOMBRE</label>
+                <input id="in_nombre" type="text" class="w-full border p-2 rounded" placeholder="Escribe el nombre">
+            </div>
+            <div class="flex-1">
+                <label class="block text-xs font-bold text-gray-500 mb-1">PUESTO</label>
+                <input id="in_puesto" type="text" class="w-full border p-2 rounded" placeholder="Escribe el puesto">
+            </div>
+            <button id="btn_descargar" class="bg-blue-600 text-white px-8 py-2 rounded font-bold hover:bg-blue-700 transition-colors">
+                Descargar Firma
+            </button>
+        </div>
+
+        <div class="inline-block bg-white shadow-2xl">
+            <div id="preview">
+                <img id="bg_image" src="firma.jpg" />
+
+                <div class="capa-texto">
+                    <div class="datos-usuario">
+                        <h1 id="out_nombre" class="text-3xl font-bold uppercase tracking-tight">NOMBRE APELLIDO</h1>
+                        <p id="out_puesto" class="text-xl italic text-gray-600">Puesto de Trabajo</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sincronizar input con preview
+        function sync() {
+            $('#out_nombre').text($('#in_nombre').val() || "NOMBRE APELLIDO");
+            $('#out_puesto').text($('#in_puesto').val() || "Puesto de Trabajo");
+        }
+
+        $('#in_nombre, #in_puesto').on('input', sync);
+
+        // Lógica de descarga corregida
+        $('#btn_descargar').on('click', function() {
+            const node = document.getElementById('preview');
+            const btn = $(this);
+            
+            btn.text("Generando...").addClass('opacity-50');
+
+            // dom-to-image opciones
+            const config = {
+                width: 1070,
+                height: 280,
+                quality: 1,
+                bgcolor: '#ffffff'
+            };
+
+            domtoimage.toJpeg(node, config)
+                .then(function (dataUrl) {
+                    const link = document.createElement('a');
+                    link.download = 'firma-digital.jpg';
+                    link.href = dataUrl;
+                    link.click();
+                })
+                .catch(function (error) {
+                    console.error('Error al generar imagen:', error);
+                    alert("Error crítico. Revisa el log de la consola.");
+                })
+                .finally(() => {
+                    btn.text("Descargar Firma").removeClass('opacity-50');
+                });
+        });
+    </script>
+</body>
+</html>

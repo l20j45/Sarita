@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Firma JPG con jQuery + Tailwind</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+ 
+  </head>
+
+  <body class="bg-gray-100 p-10">
+    <h1 class="text-3xl font-bold mb-8">Generador de Firma JPG (jQuery)</h1>
+
+    <div class="flex gap-10">
+      <!-- FORMULARIO -->
+      <div class="space-y-3 w-72">
+
+        <input id="nombre" class="border p-2 rounded w-full" placeholder="Nombre" />
+        <input id="direccion" class="border p-2 rounded w-full" placeholder="Dirección" />
+        <input id="coordinacion" class="border p-2 rounded w-full" placeholder="Coordinación" />
+
+        <div>
+          <label for="telefonoSelect">Teléfono</label>
+          <select id="telefonoSelect" class="border p-2 rounded w-full">
+            <option value="123-456">123-456</option>
+            <option value="666-666">666-666</option>
+            <option value="000-000">000-000</option>
+          </select>
+        </div>
+
+        <input id="extension" class="border p-2 rounded w-full" placeholder="Extensión" />
+
+        <div>
+          <label for="domicilioSelect">Domicilio</label>
+          <select id="domicilioSelect" class="border p-2 rounded w-full">
+            <option value="Domicilio 1">Domicilio 1</option>
+            <option value="Domicilio 2">Domicilio 2</option>
+            <option value="Domicilio 3">Domicilio 3</option>
+          </select>
+        </div>
+
+        <button
+          id="download"
+          class="mt-4 bg-indigo-600 text-white px-4 py-2 rounded hover:bg-indigo-700"
+        >
+          Descargar JPG
+        </button>
+      </div>
+
+      <!-- PREVIEW -->
+      <div
+        id="preview"
+        class="relative bg-white rounded shadow border overflow-hidden"
+        style="width:1070px; height:280px;"
+      >
+        <!-- Imagen de fondo -->
+        <img
+          id="bg_image"
+          class="absolute inset-0 w-full h-full object-contain "
+          style="z-index: 1;"
+          src="./firma.jpg"
+        />
+
+        <!-- Contenido encima -->
+        <div
+          class="absolute inset-0 p-6 frontFirma "
+          style="z-index: 2; text-shadow: 1px 1px 3px rgba(0,0,0,0.6);"
+        >
+          <h2 id="p_name"></h2>
+          <p id="p_direccion"></p>
+          <p id="p_coordinacion"></p>
+          <p id="p_telefono"></p>
+          <p id="p_extension"></p>
+          <p id="p_domicilio"></p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      function updatePreview() {
+        $("#p_name").text($("#nombre").val());
+        $("#p_direccion").text($("#direccion").val());
+        $("#p_coordinacion").text($("#coordinacion").val());
+
+        // Selects corregidos
+        $("#p_telefono").text($("#telefonoSelect option:selected").text());
+        $("#p_domicilio").text($("#domicilioSelect option:selected").text());
+
+        $("#p_telefono").text("sass,jalisco.gov.mx / TEL .:"+ $("#telefonoSelect option:selected").text() + " | " + $("#extension").val());
+      }
+
+      $("input, select").on("input change", updatePreview);
+
+      $("#download").on("click", async () => {
+        const canvas = await html2canvas(document.querySelector("#preview"), {
+          scale: 2,
+          backgroundColor: null,
+        });
+        const link = document.createElement("a");
+        link.download = "firma.jpg";
+        link.href = canvas.toDataURL("image/jpeg", 0.9);
+        link.click();
+      });
+    </script>
+  </body>
+</html>
+
+<style>
+    .frontFirma {
+        font-size: 20px;
+        position: absolute;
+        top: 32%;
+        left: 5%;
+        line-height: normal;
+        word-wrap: break-word;
+      }
+</style>
